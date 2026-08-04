@@ -1,0 +1,28 @@
+# pub 用 .pubignore 取代同目录的 .gitignore（不是叠加），所以 .gitignore 的
+# 条目必须在这里重复一遍，否则 build/ 之类反而会被打进归档。
+.dart_tool/
+build/
+pubspec.lock
+.packages
+.worktrees/
+
+# README 的图片。pub.dev 不渲染 README 里的相对路径图片——只有绝对 URL 会被
+# 代理到 external-images.pub.dev（badge 就是这样显示的），相对路径直接丢弃。
+# 查过渲染后的页面，assets/readme 出现 0 次，所以这 639 KB 打进包里一张也看
+# 不到。仓库里的文件不受影响，GitHub 上的 README 照常显示。
+# 想让截图出现在 pub.dev 上，得用 pubspec 的 `screenshots:` 字段。
+assets/
+
+# 内部设计文档与实施计划。使用者不会读，占 559 KB。
+dev-docs/
+
+# 测试跑不起来——使用者拿到的包不含 dev_dependencies。
+test/
+
+# 给 Claude Code 看的项目说明，与使用者无关。
+CLAUDE.md
+
+# 示例 app 的 Flutter 平台脚手架，可用 `flutter create .` 重新生成。
+# 真正演示用法的是 example/lib、example/ci 和 example/README.md，都保留。
+example/android/
+example/ios/
