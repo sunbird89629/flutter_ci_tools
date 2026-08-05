@@ -92,6 +92,8 @@ class ProdPipeline extends Pipeline {
       packageName: ProdCredentials.googlePlayPackageName,
       jsonKeyPath: ProdCredentials.googlePlayJsonKeyPath,
     ));
+    // FeishuBuildNotifyAction 不是库里的 Action —— 它就在 ci/actions/ 下，
+    // 由这个示例自己实现（见下面的 Notes）。
     await runAction(FeishuBuildNotifyAction(
       webhookUrl: (context as ExampleAppContext).feishuWebhookUrl,
       target: 'Google Play',
@@ -120,6 +122,9 @@ goes in through Action constructor params or a `PipelineContext` subclass like
 - The entire **`ci/`** directory is directly portable. Adjust:
   - `app_config.dart` — your `ExampleAppContext` equivalent (`appName`,
     `seedBuildNumber`, webhook URL) and the `ProdCredentials` env-var names
+  - `actions/` — Actions this example implements itself rather than getting
+    from the library. `feishu_build_notify_action.dart` is copy-paste ready;
+    rewrite the message template to taste
   - `pipelines/*.dart` — pick which prelude / build / upload / notify
     Actions to compose for each of your environments. Use
     `android_test_pipeline.dart` (single platform, Pgyer) and
@@ -135,7 +140,11 @@ goes in through Action constructor params or a `PipelineContext` subclass like
 - **`ResolveBuildVersionAction` must come first in `body()`.** It writes
   `ContextKeys.buildNumber`, which the build and notify actions read. Without
   it they throw `StateError: missing key`.
-- **Use `FeishuBuildNotifyAction` for standard build notifications,**
-  `FeishuNotifyAction(message: ...)` for custom messages. The former extends
-  the latter, overriding only `buildMessage()` to format the standard "new
-  build" template — sending, retrying, and error handling are shared.
+- **The notification template is yours, not the library's.** `flutter_ci_tools`
+  ships only `FeishuNotifyAction` — webhook sending, timeouts, retries, and
+  "a failed notification never fails the build". What the message *says* is a
+  per-team decision, so you subclass it and override `buildMessage(context)`.
+  `ci/actions/feishu_build_notify_action.dart` is exactly that: a plain
+  subclass living in this example, not a library symbol. Copy it and edit the
+  wording. For one-off messages, `FeishuNotifyAction(message: ...)` needs no
+  subclass at all.

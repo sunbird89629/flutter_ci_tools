@@ -1,3 +1,20 @@
+## Unreleased
+
+### ⚠️ Breaking Changes
+
+- 删除 `FeishuBuildNotifyAction`。它是库里唯一一个把**业务模板**写死的 Action：
+  emoji、分隔线、「新版本 / 下载链接 / 最近提交 / 版本说明」这些中文字面量、
+  固定取 15 条提交、字段的先后顺序 —— 全是每个团队各不相同的东西，改一个字就得
+  fork 或者提 issue。这也是它反复破坏 API 的原因（`platform` 参数、`DeployTarget`
+  枚举、`downloadUrl` → `downloadUrls` → `downloadUrlKeys`）。库只留机制：
+  `FeishuNotifyAction` 负责发送、超时、重试、「通知失败不影响构建」，
+  正文写什么交给使用者。
+
+  迁移：继承 `FeishuNotifyAction` 覆写 `buildMessage(context)` 即可，构造参数
+  （`maxAttempts` / `retryDelay` / `httpPoster`）都能从子类透传。原来那份实现
+  已原样搬到 `example/ci/actions/feishu_build_notify_action.dart`，抄过去改文案
+  就能保持现状。`FeishuNotifyAction` 本身没有任何改动。
+
 ## 0.2.0
 
 ### ⚠️ Breaking Changes

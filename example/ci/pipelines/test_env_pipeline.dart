@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_ci_tools/flutter_ci_tools.dart';
 
+import '../actions/feishu_build_notify_action.dart';
 import '../app_config.dart';
 
 const String pgyerApiKey = '1540c89d7f12ade530a14ac4adf9caa2';
@@ -53,11 +54,12 @@ Usage: dart run ci/build.dart test
           apiKey: pgyerApiKey, artifact: iosFile, resultKey: iosUrlKey),
     ]);
 
-    // 一条通知包含两个链接
+    // 一条通知带两个平台的链接
     await runAction(FeishuBuildNotifyAction(
       webhookUrl: feishuWebhookUrl,
       target: 'Pgyer',
-      downloadUrlKeys: [androidUrlKey, iosUrlKey],
+      downloadKeyAndroid: androidUrlKey,
+      downloadKeyIos: iosUrlKey,
     ));
 
     await runAction(PushBuildTagAction());

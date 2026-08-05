@@ -7,10 +7,12 @@ import 'pipeline_action.dart';
 
 /// Sends an arbitrary text message to a Feishu (Lark) webhook.
 ///
-/// For standard build notifications prefer `FeishuBuildNotifyAction`.
-///
 /// Subclasses that need to compose the text from the pipeline context override
-/// [buildMessage] instead of passing a fixed [message].
+/// [buildMessage] instead of passing a fixed [message] — that is how you build
+/// a "new build" notification: the wording, ordering, and which context keys to
+/// show are yours to decide, while sending / retrying / error handling stay
+/// here. A complete example lives in the repo at
+/// `example/ci/actions/feishu_build_notify_action.dart`.
 ///
 /// **This action never throws.** A notification is a side channel — losing it
 /// must not fail a build that already produced its artifacts. Failures are

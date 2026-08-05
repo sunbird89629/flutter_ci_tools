@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_ci_tools/src/actions/feishu_notify_action.dart';
+import 'package:flutter_ci_tools/src/context_keys.dart';
 import 'package:flutter_ci_tools/src/pipeline_context.dart';
 import 'package:flutter_ci_tools/src/utils/http_poster.dart';
 import 'package:test/test.dart';
@@ -56,6 +57,24 @@ FeishuNotifyAction _action(
       retryDelay: Duration.zero,
       httpPoster: http,
     );
+
+/// 使用者自定义通知的最小形态：只覆写 [FeishuNotifyAction.buildMessage]，
+/// 正文从 context 拼出来。库里不再内置这样的模板 Action，但这个扩展点必须好用。
+class _TemplateNotifyAction extends FeishuNotifyAction {
+  _TemplateNotifyAction({
+    required super.webhookUrl,
+    super.maxAttempts,
+    super.retryDelay,
+    super.httpPoster,
+  });
+
+  @override
+  String get name => 'Send Custom Build Notification';
+
+  @override
+  Future<String> buildMessage(PipelineContext context) async =>
+      '${context.appName} #${context.get<int>(ContextKeys.buildNumber)}';
+}
 
 void main() {
   test('FeishuNotifyAction posts the given message to the configured webhook',
@@ -151,5 +170,37 @@ void main() {
     await _action(http, url: '  ').run(_context());
 
     expect(http.calls, 0);
+  });
+
+  test('子类覆写 buildMessage 的结果就是发出去的正文', () async {
+    final http = _FakeHttpPoster();
+    final context = _context()..put(ContextKeys.buildNumber, 12042);
+
+    await _TemplateNotifyAction(
+      webhookUrl: 'https://open.feishu.cn/hook',
+      httpPoster: http,
+    ).run(context);
+
+    expect(http.lastBody, {
+      'msg_type': 'text',
+      'content': {'text': 'TestApp #12042'},
+    });
+  });
+
+  test('maxAttempts / retryDelay 在子类上同样生效', () async {
+    // 使用者的通知 Action 都是子类，这两个参数够不着就等于只能吃默认值
+    final http = _FakeHttpPoster(
+      results: const [HttpResponse(statusCode: 500, body: 'oops')],
+    );
+    final context = _context()..put(ContextKeys.buildNumber, 12042);
+
+    await _TemplateNotifyAction(
+      webhookUrl: 'https://open.feishu.cn/hook',
+      maxAttempts: 2,
+      retryDelay: Duration.zero,
+      httpPoster: http,
+    ).run(context);
+
+    expect(http.calls, 2, reason: 'maxAttempts 没生效说明没透传');
   });
 }

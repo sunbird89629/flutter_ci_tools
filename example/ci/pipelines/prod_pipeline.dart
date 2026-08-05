@@ -1,5 +1,6 @@
 import 'package:flutter_ci_tools/flutter_ci_tools.dart';
 
+import '../actions/feishu_build_notify_action.dart';
 import '../app_config.dart';
 
 class ProdPipeline extends Pipeline {

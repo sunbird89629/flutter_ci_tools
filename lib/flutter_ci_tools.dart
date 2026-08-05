@@ -5,7 +5,6 @@ export 'src/actions/build_android_action.dart';
 export 'src/actions/build_ios_action.dart';
 export 'src/actions/check_git_status_action.dart';
 export 'src/actions/clean_project_action.dart';
-export 'src/actions/feishu_build_notify_action.dart';
 export 'src/actions/feishu_notify_action.dart';
 export 'src/actions/google_play_action.dart';
 export 'src/actions/pgyer_upload_action.dart';

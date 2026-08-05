@@ -1,5 +1,7 @@
 import 'package:flutter_ci_tools/flutter_ci_tools.dart';
 
+import '../actions/feishu_build_notify_action.dart';
+
 /// Standalone context for the android_test pipeline — uses its own dev-only
 /// credentials separate from the main app config.
 class AndroidTestContext extends PipelineContext {
@@ -45,7 +47,7 @@ class AndroidTestPipeline extends Pipeline {
     await runAction(FeishuBuildNotifyAction(
       webhookUrl: ctx.feishuWebhookUrl,
       target: 'Pgyer',
-      downloadUrlKeys: [ContextKeys.pgyerDownloadUrl],
+      downloadKeyAndroid: ContextKeys.pgyerDownloadUrl,
     ));
 
     await runAction(PushBuildTagAction());

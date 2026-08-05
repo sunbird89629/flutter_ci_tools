@@ -228,9 +228,15 @@ like — no full arg-parsing framework imposed.
 Built-in actions include `ResolveBuildVersionAction`,
 `CheckGitStatusAction`, `CleanProjectAction`, `BuildAndroidAction`,
 `BuildIOSAction`, `PgyerUploadAction`, `PgyerUploadV2Action`,
-`GooglePlayUploadAction`, `AppStoreUploadAction`, `FeishuBuildNotifyAction`,
-`FeishuNotifyAction`, `SwapInfoPlistAction`, `PushBuildTagAction`,
-and `RestoreWorkspaceAction`.
+`GooglePlayUploadAction`, `AppStoreUploadAction`, `FeishuNotifyAction`,
+`SwapInfoPlistAction`, `PushBuildTagAction`, and `RestoreWorkspaceAction`.
+
+Build-notification wording is deliberately *not* built in: subclass
+`FeishuNotifyAction` and override `buildMessage(context)` to compose your own
+text — sending, retrying, and "a failed notification never fails the build"
+stay in the base class. See
+[`example/ci/actions/feishu_build_notify_action.dart`](./example/ci/actions/feishu_build_notify_action.dart)
+for a ready-to-copy implementation.
 
 <details>
 <summary>Live action-by-action output <sub>(what a real pipeline run looks like as it executes)</sub></summary>
