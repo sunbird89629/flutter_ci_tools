@@ -10,16 +10,16 @@ import 'utils/logger.dart';
 /// provides only the execution shell ([beforeBuild] → [body] → [afterBuild])
 /// with try/finally semantics guaranteeing [afterBuild] runs even on failure.
 abstract class Pipeline {
-  /// Converts the pipeline class name to a snake_case identifier.
+  /// Converts the pipeline class name to a kebab-case identifier.
   ///
   /// For example:
-  /// - `AndroidTestPipeline` → `android_test`
+  /// - `AndroidTestPipeline` → `android-test`
   /// - `ProdPipeline` → `prod`
-  /// - `PublishIOSAction` → `publish_i_o_s_action`
+  /// - `PublishIOSAction` → `publish-i-o-s-action`
   ///
   /// The logic:
   /// 1. Removes the `Pipeline` suffix (case-insensitive)
-  /// 2. Converts CamelCase to snake_case
+  /// 2. Converts CamelCase to kebab-case
   String get name {
     final className = this.runtimeType.toString();
 
@@ -32,13 +32,13 @@ abstract class Pipeline {
       );
     }
 
-    // Convert CamelCase to snake_case
-    final snakeCase = withoutSuffix
-        .replaceAllMapped(RegExp(r'([A-Z])'), (match) => '_${match.group(1)}')
+    // Convert CamelCase to kebab-case
+    final kebabCase = withoutSuffix
+        .replaceAllMapped(RegExp(r'([A-Z])'), (match) => '-${match.group(1)}')
         .toLowerCase()
-        .replaceFirst('_', ''); // Remove leading underscore
+        .replaceFirst('-', ''); // Remove leading hyphen
 
-    return snakeCase;
+    return kebabCase;
   }
 
   /// Short description shown in the interactive selector.

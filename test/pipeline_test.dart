@@ -160,5 +160,21 @@ void main() {
       expect(pipeline.executedActions.first.name, 'ok-action');
       expect(pipeline.executedActions.first.status, ActionStatus.success);
     });
+
+    test('default name converts class name to kebab-case', () {
+      expect(KebabCaseSamplePipeline().name, 'kebab-case-sample');
+    });
   });
+}
+
+class KebabCaseSamplePipeline extends Pipeline {
+  @override
+  String get description => '';
+  @override
+  String get help => '';
+  @override
+  PipelineContext createContext(List<String> args) =>
+      PipelineContext(appName: 'A', seedBuildNumber: 10000, rawArgs: args);
+  @override
+  Future<void> body() async {}
 }
