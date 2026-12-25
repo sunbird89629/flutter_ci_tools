@@ -48,9 +48,9 @@ Usage: dart run ci/build.dart test
 
     // 并行上传（各写入不同 key，避免覆盖）
     await runParallelActions([
-      PgyerUploadV2Action(
+      PgyerUploadAction(
           apiKey: pgyerApiKey, artifact: androidFile, resultKey: androidUrlKey),
-      PgyerUploadV2Action(
+      PgyerUploadAction(
           apiKey: pgyerApiKey, artifact: iosFile, resultKey: iosUrlKey),
     ]);
 

@@ -2,6 +2,9 @@
 
 ### ⚠️ Breaking Changes
 
+- 合并蒲公英上传 Action：删除旧单次上传实现，将 COS 上传实现改名为
+  `PgyerUploadAction`。迁移时将 `PgyerUploadV2Action` 替换为
+  `PgyerUploadAction`；旧版 `PgyerUploadAction` 的单次上传协议不再提供。
 - 删除 `FeishuBuildNotifyAction`。它是库里唯一一个把**业务模板**写死的 Action：
   emoji、分隔线、「新版本 / 下载链接 / 最近提交 / 版本说明」这些中文字面量、
   固定取 15 条提交、字段的先后顺序 —— 全是每个团队各不相同的东西，改一个字就得

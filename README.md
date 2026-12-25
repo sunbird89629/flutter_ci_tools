@@ -227,7 +227,7 @@ like — no full arg-parsing framework imposed.
 
 Built-in actions include `ResolveBuildVersionAction`,
 `CheckGitStatusAction`, `CleanProjectAction`, `BuildAndroidAction`,
-`BuildIOSAction`, `PgyerUploadAction`, `PgyerUploadV2Action`,
+`BuildIOSAction`, `PgyerUploadAction`,
 `GooglePlayUploadAction`, `AppStoreUploadAction`, `FeishuNotifyAction`,
 `SwapInfoPlistAction`, `PushBuildTagAction`, and `RestoreWorkspaceAction`.
 

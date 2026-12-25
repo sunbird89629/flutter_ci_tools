@@ -11,6 +11,6 @@ class ContextKeys {
   /// Build artifact (`File`). Written by `BuildAndroidAction` / `BuildIOSAction`.
   static const buildArtifact = 'buildArtifact';
 
-  /// Pgyer download URL (`String`). Written by `PgyerUploadAction` / V2.
+  /// Pgyer download URL (`String`). Written by `PgyerUploadAction`.
   static const pgyerDownloadUrl = 'pgyerDownloadUrl';
 }
