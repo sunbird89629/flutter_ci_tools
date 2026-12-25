@@ -142,8 +142,10 @@ goes in through Action constructor params or a `PipelineContext` subclass like
   it they throw `StateError: missing key`.
 - **The notification template is yours, not the library's.** `flutter_ci_tools`
   ships only `FeishuNotifyAction` — webhook sending, timeouts, retries, and
-  "a failed notification never fails the build". What the message *says* is a
+  the default side-channel failure behavior. What the message *says* is a
   per-team decision, so you subclass it and override `buildMessage(context)`.
+  For interactive cards or other JSON payloads, use `payloadBuilder`; set
+  `throwOnFailure: true` if a failed notification must fail the build.
   `ci/actions/feishu_build_notify_action.dart` is exactly that: a plain
   subclass living in this example, not a library symbol. Copy it and edit the
   wording. For one-off messages, `FeishuNotifyAction(message: ...)` needs no

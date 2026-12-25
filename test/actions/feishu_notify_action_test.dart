@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter_ci_tools/src/actions/feishu_notify_action.dart';
 import 'package:flutter_ci_tools/src/context_keys.dart';
 import 'package:flutter_ci_tools/src/pipeline_context.dart';
+import 'package:flutter_ci_tools/src/utils/exceptions.dart';
 import 'package:flutter_ci_tools/src/utils/http_poster.dart';
 import 'package:test/test.dart';
 
@@ -185,6 +186,54 @@ void main() {
       'msg_type': 'text',
       'content': {'text': 'TestApp #12042'},
     });
+  });
+
+  test('payloadBuilder can send a non-text Feishu payload', () async {
+    final http = _FakeHttpPoster();
+    final payload = {
+      'msg_type': 'interactive',
+      'card': {'schema': '2.0'},
+    };
+
+    await FeishuNotifyAction(
+      webhookUrl: 'https://open.feishu.cn/hook',
+      payloadBuilder: (_) => payload,
+      httpPoster: http,
+    ).run(_context());
+
+    expect(http.lastBody, payload);
+  });
+
+  test('throwOnFailure enforces HTTP 200 and a valid success code', () async {
+    for (final response in const [
+      HttpResponse(statusCode: 204, body: '{"code":0}'),
+      HttpResponse(statusCode: 200, body: 'ok'),
+      HttpResponse(statusCode: 200, body: '{"StatusCode":19021}'),
+    ]) {
+      final http = _FakeHttpPoster(results: [response]);
+
+      await expectLater(
+        FeishuNotifyAction(
+          webhookUrl: 'https://open.feishu.cn/hook',
+          maxAttempts: 1,
+          throwOnFailure: true,
+          httpPoster: http,
+        ).run(_context()),
+        throwsA(isA<DeployException>()),
+      );
+      expect(http.calls, 1);
+    }
+
+    final http = _FakeHttpPoster(
+      results: const [HttpResponse(statusCode: 200, body: '{"StatusCode":0}')],
+    );
+    await FeishuNotifyAction(
+      webhookUrl: 'https://open.feishu.cn/hook',
+      maxAttempts: 1,
+      throwOnFailure: true,
+      httpPoster: http,
+    ).run(_context());
+    expect(http.calls, 1);
   });
 
   test('maxAttempts / retryDelay 在子类上同样生效', () async {

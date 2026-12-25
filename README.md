@@ -231,12 +231,14 @@ Built-in actions include `ResolveBuildVersionAction`,
 `GooglePlayUploadAction`, `AppStoreUploadAction`, `FeishuNotifyAction`,
 `SwapInfoPlistAction`, `PushBuildTagAction`, and `RestoreWorkspaceAction`.
 
-Build-notification wording is deliberately *not* built in: subclass
+Build-notification content is deliberately *not* built in: subclass
 `FeishuNotifyAction` and override `buildMessage(context)` to compose your own
-text — sending, retrying, and "a failed notification never fails the build"
-stay in the base class. See
+text, or pass `payloadBuilder` for a custom JSON payload such as an interactive
+card. Sending, retries, and the default side-channel failure behavior stay in
+the base class; set `throwOnFailure: true` when a notification failure must fail
+the pipeline. See
 [`example/ci/actions/feishu_build_notify_action.dart`](./example/ci/actions/feishu_build_notify_action.dart)
-for a ready-to-copy implementation.
+for a ready-to-copy text notification implementation.
 
 <details>
 <summary>Live action-by-action output <sub>(what a real pipeline run looks like as it executes)</sub></summary>
