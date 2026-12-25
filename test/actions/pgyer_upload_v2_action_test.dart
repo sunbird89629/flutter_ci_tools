@@ -100,6 +100,70 @@ void main() {
         expect(action.name, 'Upload to Pgyer (V2)');
         expect(context.get<String>(ContextKeys.pgyerDownloadUrl),
             'https://pgyer.com/abcd');
+        expect(
+          shell.calls.any((call) => call.contains(
+                'https://api.pgyer.com/apiv2/app/getCOSToken',
+              )),
+          isTrue,
+        );
+        expect(
+          shell.calls.any((call) => call.contains(
+                'https://api.pgyer.com/apiv2/app/buildInfo?',
+              )),
+          isTrue,
+        );
+        expect(
+          shell.calls.singleWhere(
+            (call) => call.contains('app/getCOSToken'),
+          ),
+          contains('--form-string buildInstallType=1'),
+        );
+      } finally {
+        tmp.deleteSync(recursive: true);
+      }
+    });
+
+    test('sends an explicitly configured buildInstallType', () async {
+      final tmp = Directory.systemTemp.createTempSync();
+      final apk = File('${tmp.path}/test.apk')..writeAsStringSync('fake');
+      try {
+        final shell = _ScriptedShellRunner()
+          ..on(
+              '--form-string _api_key=k',
+              () => ShellResult(
+                    exitCode: 0,
+                    stdout: '{"code":0,"data":{'
+                        '"endpoint":"https://bucket.cos.x.com",'
+                        '"key":"K","signature":"S","x-cos-security-token":"T"}}',
+                    stderr: '',
+                  ))
+          ..on(
+            'bucket.cos.x.com',
+            () => ShellResult(exitCode: 0, stdout: '204', stderr: ''),
+          )
+          ..on(
+              'app/buildInfo?_api_key=k&buildKey=K',
+              () => ShellResult(
+                    exitCode: 0,
+                    stdout: '{"code":0,"data":{"buildShortcutUrl":"abcd"}}',
+                    stderr: '',
+                  ));
+        final context = ctx()..put(ContextKeys.buildArtifact, apk);
+        final action = PgyerUploadV2Action(
+          apiKey: 'k',
+          buildInstallType: '2',
+          probeDomain: (_) async => true,
+          shellRunner: shell,
+        );
+
+        await action.run(context);
+
+        expect(
+          shell.calls.singleWhere(
+            (call) => call.contains('app/getCOSToken'),
+          ),
+          contains('--form-string buildInstallType=2'),
+        );
       } finally {
         tmp.deleteSync(recursive: true);
       }

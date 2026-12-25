@@ -28,6 +28,8 @@ class PgyerUploadV2Action extends PipelineAction {
   ///
   /// [apiKey] is the Pgyer API key for authentication.
   /// [buildUpdateDescription] is an optional build description shown on Pgyer.
+  /// [buildInstallType] is the Pgyer install type sent with the upload token
+  /// request. Defaults to `1`.
   /// [artifact] optionally specifies the file to upload; if null, reads
   /// `ContextKeys.buildArtifact` from the context bag.
   /// [resultKey] is the context key under which the download URL is stored.
@@ -40,6 +42,7 @@ class PgyerUploadV2Action extends PipelineAction {
   PgyerUploadV2Action({
     required this.apiKey,
     this.buildUpdateDescription,
+    this.buildInstallType = '1',
     this.artifact,
     this.resultKey = ContextKeys.pgyerDownloadUrl,
     this.maxRetries = 5,
@@ -55,6 +58,9 @@ class PgyerUploadV2Action extends PipelineAction {
 
   /// Optional build update description shown on the Pgyer download page.
   final String? buildUpdateDescription;
+
+  /// Pgyer install type sent when requesting an upload token.
+  final String buildInstallType;
 
   /// Explicit file to upload; falls back to `ContextKeys.buildArtifact`
   /// from the context bag when `null`.
@@ -83,7 +89,7 @@ class PgyerUploadV2Action extends PipelineAction {
     final log = context.logger;
     final file = artifact ?? context.get<File>(ContextKeys.buildArtifact);
     final domain = await _selectReachableDomain(log);
-    final apiBaseUrl = 'http://$domain/apiv2';
+    final apiBaseUrl = 'https://$domain/apiv2';
     final webDomain = domain.startsWith('api.') ? domain.substring(4) : domain;
 
     _CosToken? token;
@@ -158,6 +164,8 @@ class PgyerUploadV2Action extends PipelineAction {
       '_api_key=$apiKey',
       '--form-string',
       'buildType=$buildType',
+      '--form-string',
+      'buildInstallType=$buildInstallType',
       if (buildUpdateDescription != null) ...[
         '--form-string',
         'buildUpdateDescription=$buildUpdateDescription',
